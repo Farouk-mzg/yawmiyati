@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>يومياتي</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="tw.css">
+  <style>
+    body {
+      font-family: 'Tajawal', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-quran {
+      font-family: 'Amiri', serif;
+      line-height: 1.9;
+    }
+    /* Smooth transitions */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(15, 110, 86, 0.25); border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-sage-50 text-slate-800 dark:bg-[#0e1412] dark:text-slate-100 min-h-screen transition-colors duration-200 pb-10">
+
+  <!-- Main Container -->
+  <div class="max-w-lg mx-auto px-3 sm:px-4 pt-4">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-4">
+      <div>
+        <h1 class="text-2xl font-extrabold text-sage-700 dark:text-emerald-400 tracking-tight">يومياتي</h1>
+        <p id="status-badge" class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>محفوظ في المتصفح</span>
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- Theme Toggle Button -->
+        <button id="theme-toggle" aria-label="تبديل المظهر" class="p-2.5 rounded-xl bg-white dark:bg-[#161f1c] border border-sage-200/70 dark:border-emerald-900/50 text-slate-600 dark:text-emerald-300 shadow-sm hover:bg-sage-100 dark:hover:bg-emerald-950/60 transition">
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav id="main-tabs" class="grid grid-cols-3 gap-1.5 p-1 bg-sage-200/60 dark:bg-[#161f1c] rounded-2xl mb-4 border border-sage-200/50 dark:border-emerald-900/40">
+      <button id="tab-today" aria-pressed="true" class="py-2.5 px-4 rounded-xl text-sm font-bold transition-all bg-sage-600 text-white shadow-sm">
+        اليوم
+      </button>
+      <button id="tab-stats" aria-pressed="false" class="py-2.5 px-4 rounded-xl text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-white/5">
+        الإحصائيات
+      </button>
+      <button id="tab-settings" aria-pressed="false" class="py-2.5 px-4 rounded-xl text-sm font-bold transition-all text-slate-600 dark:text-slate-300">
+        إعداداتي
+      </button>
+    </nav>
+
+    <!-- TODAY VIEW -->
+    <main id="view-today" class="fade-in space-y-4">
+
+      <!-- Date Navigation -->
+      <div class="flex items-center justify-between gap-2 bg-white dark:bg-[#161f1c] p-2.5 rounded-2xl border border-sage-200/70 dark:border-emerald-900/40 shadow-sm">
+        <button id="btn-prev" class="px-3 py-2 rounded-xl text-sm font-medium bg-sage-50 dark:bg-[#1e2925] text-sage-800 dark:text-emerald-200 hover:bg-sage-100 dark:hover:bg-emerald-900/40 active:scale-95 transition">
+          &rarr; اليوم اللي قبل
+        </button>
+        <div class="text-center flex-1">
+          <p id="current-date-label" class="font-bold text-sm sm:text-base text-slate-800 dark:text-slate-100"></p>
+          <p id="today-indicator" class="text-[11px] text-sage-600 dark:text-emerald-400 font-medium"></p>
+        </div>
+        <button id="btn-next" class="px-3 py-2 rounded-xl text-sm font-medium bg-sage-50 dark:bg-[#1e2925] text-sage-800 dark:text-emerald-200 hover:bg-sage-100 dark:hover:bg-emerald-900/40 active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100">
+          اللي بعدو &larr;
+        </button>
+      </div>
+
+      <!-- Dynamic Sections Container -->
+      <div id="sections-container" class="space-y-4"></div>
+
+      <!-- Finish Day Button -->
+      <button id="btn-finish" class="w-full py-3.5 px-5 rounded-2xl bg-sage-600 hover:bg-sage-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-bold text-base shadow-md shadow-sage-600/20 active:scale-[0.98] transition">
+        ختمت يومي
+      </button>
+
+      <button id="btn-dua" class="w-full py-3 rounded-2xl border border-sage-300 dark:border-emerald-800 text-sage-800 dark:text-emerald-200 font-bold text-sm">🤲 دعاء على حساب يومي</button>
+      <section id="dua-output" hidden aria-live="polite"></section>
+
+      <!-- Finish Day Output Box -->
+      <section id="finish-output" hidden aria-live="polite" class="bg-white dark:bg-[#161f1c] border-2 border-sage-600/30 dark:border-emerald-500/30 rounded-2xl p-4 shadow-sm fade-in"></section>
+
+    </main>
+
+    <!-- ADHKAR READER VIEW (Hidden by default) -->
+    <section id="view-reader" hidden class="fade-in bg-white dark:bg-[#161f1c] rounded-2xl p-4 sm:p-5 border border-sage-200/70 dark:border-emerald-900/50 shadow-sm"></section>
+
+    <!-- STATISTICS VIEW (Hidden by default) -->
+    <section id="view-stats" hidden class="fade-in space-y-4"></section>
+    <section id="view-settings" hidden class="fade-in space-y-4"></section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA & AUTHENTIC ISLAMIC CONTENT
+    // =========================================================================
+    const PRAYERS = [
+      ['fajr', 'الفجر'],
+      ['dhuhr', 'الظهر'],
+      ['asr', 'العصر'],
+      ['maghrib', 'المغرب'],
+      ['isha', 'العشاء']
+    ];
+
+    const SECTIONS = [
+      {
+        id: 'worship',
+        title: 'العبادات',
+        icon: '🕌',
+        items: [
+          ...PRAYERS.map(([k, n]) => ({ k, name: n, isPrayer: true })),
+          { k: 'wird', name: 'قريت وردك اليوم (حزبين)؟' },
+          { k: 'adhkar', name: 'قلت أذكارك اليوم؟', hasReader: true }
+        ]
+      },
+      {
+        id: 'health',
+        title: 'الصحة',
+        icon: '💚',
+        items: [
+          { k: 'health', name: 'صحتي بخير' }
+        ]
+      },
+      {
+        id: 'nutrition',
+        title: 'التغذية',
+        icon: '🍽️',
+        items: [
+          { k: 'lunch', name: 'فطرت' },
+          { k: 'dinner', name: 'تعشيت' }
+        ]
+      },
+      {
+        id: 'family',
+        title: 'العائلة',
+        icon: '🤲',
+        items: [
+          { k: 'parents', name: 'سقسيت على والديا اليوم؟' }
+        ]
+      },
+      {
+        id: 'habits',
+        title: 'العادات اليومية',
+        icon: '🌿',
+        items: [
+          { k: 'teeth', name: 'غسلت سناني' },
+          { k: 'sport', name: 'مارست الرياضة' },
+          { k: 'jihad', name: 'مجاهدة النفس اليوم؟', isKey: true },
+          { k: 'city', name: 'خرجت اليوم إلى المدينة؟', excludedFromScore: true }
+        ]
+      }
+    ];
+
+    let ALL_ITEMS = SECTIONS.flatMap(s => s.items);
+    const PRAYER_KEYS = new Set(PRAYERS.map(p => p[0]));
+
+    // Helper constructors for verses, hadiths, advice, and custom duas
+    const V = (text, src) => ({ type: 'verse', text: `﴿${text}﴾`, src });
+    const H = (text, src) => ({ type: 'hadith', text: `«${text}»`, src });
+    const T = (text, src) => ({ type: 'tip', text, src });
+    const G = (text) => ({ type: 'dua', text, src: 'دعاء عام من صياغة الموقع، ماشي حديث' });
+
+    const DUAS = {
+      healing: [
+        H('اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري', 'أبو داود، حسن'),
+        H('اللهم رب الناس أذهب البأس، واشف أنت الشافي، لا شفاء إلا شفاؤك، شفاءً لا يغادر سقماً', 'متفق عليه، صحيح')
+      ],
+      sustenance: [
+        H('اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً', 'ابن ماجه، صحيح'),
+        G('اللهم بارك لي فيما رزقتني، ويسّر لي الرزق الحلال.')
+      ],
+      prayer: [
+        V('رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي ۚ رَبَّنَا وَتَقَبَّلْ دُعَاءِ', 'سورة إبراهيم: 40'),
+        H('اللهم أعني على ذكرك وشكرك وحسن عبادتك', 'أبو داود، صحيح')
+      ],
+      guidance: [
+        H('اللهم إني أسألك الهدى والتقى والعفاف والغنى', 'مسلم، صحيح'),
+        H('يا مقلب القلوب ثبت قلبي على دينك', 'الترمذي، صحيح')
+      ],
+      parents: [
+        V('رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا', 'سورة الإسراء: 24'),
+        V('رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ', 'سورة إبراهيم: 41')
+      ],
+      gratitude: [
+        H('اللهم إني أعوذ بك من زوال نعمتك، وتحول عافيتك، وفجاءة نقمتك، وجميع سخطك', 'مسلم، صحيح'),
+        H('الحمد لله الذي أطعمنا وسقانا وكفانا وآوانا', 'مسلم، صحيح'),
+        G('اللهم أدم هذه النعمة واحفظها من الزوال.')
+      ],
+      repentance: [
+        H('اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي، فاغفر لي، فإنه لا يغفر الذنوب إلا أنت', 'سيد الاستغفار، البخاري، صحيح'),
+        V('رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ', 'سورة الأعراف: 23')
+      ]
+    };
+
+    const HOPE = [
+      V('قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا', 'سورة الزمر: 53'),
+      H('كل ابن آدم خطاء، وخير الخطائين التوابون', 'الترمذي، حسن')
+    ];
+
+    const FEEDBACK_POOL = {
+      pr_on: [
+        V('وَالَّذِينَ هُمْ عَلَىٰ صَلَوَاتِهِمْ يُحَافِظُونَ', 'سورة المؤمنون: 9'),
+        V('لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ', 'سورة إبراهيم: 7'),
+        H('الصلوات الخمس والجمعة إلى الجمعة كفارات لما بينهن ما لم تغش الكبائر', 'مسلم، صحيح')
+      ],
+      pr_late: [
+        V('إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا', 'سورة النساء: 103'),
+        H('أحب العمل إلى الله الصلاة على وقتها', 'متفق عليه، صحيح'),
+        V('حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ وَقُومُوا لِلَّهِ قَانِتِينَ', 'سورة البقرة: 238')
+      ],
+      pr_n: [
+        V('فَخَلَفَ مِن بَعْدِهِمْ خَلْفٌ أَضَاعُوا الصَّلَاةَ وَاتَّبَعُوا الشَّهَوَاتِ فَسَوْفَ يَلْقَوْنَ غَيًّا * إِلَّا مَن تَابَ وَآمَنَ وَعَمِلَ صَالِحًا', 'سورة مريم: 59-60'),
+        V('يَا أَيُّهَا الَّذِينَ آمَنُوا لَا تُلْهِكُمْ أَمْوَالُكُمْ وَلَا أَوْلَادُكُمْ عَن ذِكْرِ اللَّهِ', 'سورة المنافقون: 9'),
+        H('من نسي صلاة أو نام عنها فليصلها إذا ذكرها', 'متفق عليه بمعناه، صحيح')
+      ],
+      wird_y: [
+        V('إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ', 'سورة الإسراء: 9'),
+        H('اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعاً لأصحابه', 'مسلم، صحيح'),
+        G('اللهم اجعل القرآن العظيم ربيع قلبي ونور صدري.')
+      ],
+      wird_n: [
+        V('فَاقْرَءُوا مَا تَيَسَّرَ مِنَ الْقُرْآنِ', 'سورة المزمل: 20'),
+        H('أحب الأعمال إلى الله أدومها وإن قل', 'متفق عليه، صحيح'),
+        G('اللهم أعني على مداومة كتابك وتدبر آياته.')
+      ],
+      adhkar_y: [
+        V('أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', 'سورة الرعد: 28'),
+        G('الحمد لله على نعمة الذكر، اللهم ثبت قلبي عليه.')
+      ],
+      adhkar_n: [
+        V('فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ', 'سورة البقرة: 152'),
+        DUAS.prayer[1]
+      ],
+      health_y: [
+        H('نعمتان مغبون فيهما كثير من الناس: الصحة والفراغ', 'البخاري، صحيح'),
+        DUAS.gratitude[0]
+      ],
+      health_n: [
+        V('وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ', 'سورة الشعراء: 80'),
+        DUAS.healing[0],
+        DUAS.healing[1]
+      ],
+      food_y: [
+        H('إن الله ليرضى عن العبد أن يأكل الأكلة فيحمده عليها', 'مسلم، صحيح'),
+        V('كُلُوا مِن طَيِّبَاتِ مَا رَزَقْنَاكُمْ وَاشْكُرُوا لِلَّهِ', 'سورة البقرة: 172')
+      ],
+      food_n: [
+        T('ماشي ذنب، تهلا في روحك وكول كي تقدر.', 'نصيحة'),
+        DUAS.sustenance[1]
+      ],
+      parents_y: [
+        H('رضا الرب في رضا الوالد', 'الترمذي، حسن'),
+        DUAS.parents[0]
+      ],
+      parents_n: [
+        V('وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوا إِلَّا إِيَّاهُ وَبِالْوَالِدَيْنِ إِحْسَانًا', 'سورة الإسراء: 23'),
+        T('مكالمة قصيرة ولا رسالة تفرحهم، دير وحدة غدوة.', 'تذكير'),
+        DUAS.parents[1]
+      ],
+      teeth_y: [
+        H('السواك مطهرة للفم مرضاة للرب', 'النسائي، صحيح'),
+        G('الحمد لله على نعمة العافية، اللهم أدمها عليّ.')
+      ],
+      teeth_n: [
+        T('غسل الأسنان مهم جداً للوقاية من التسوس، حاول تنضفهم غدوة الصباح وفي الليل.', 'تذكير صحي'),
+        G('اللهم عافني وأدم عليّ الصحة والنظافة.')
+      ],
+      sport_y: [
+        H('المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كل خير', 'مسلم، صحيح'),
+        G('الحمد لله على القوة والنشاط، اللهم بارك في صحتي.')
+      ],
+      sport_n: [
+        T('ماشي مشكل، حتى 10 دقائق مشي أو حركة خير من والو. خصص وقت لروحك غدوة.', 'تشجيع'),
+        H('اللهم إني أعوذ بك من العجز والكسل', 'متفق عليه، صحيح، جزء من دعاء')
+      ],
+      jihad_y: [
+        V('وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا ۚ وَإِنَّ اللَّهَ لَمَعَ الْمُحْسِنِينَ', 'سورة العنكبوت: 69'),
+        V('وَأَمَّا مَنْ خَافَ مَقَامَ رَبِّهِ وَنَهَى النَّفْسَ عَنِ الْهَوَىٰ * فَإِنَّ الْجَنَّةَ هِيَ الْمَأْوَىٰ', 'سورة النازعات: 40-41'),
+        H('المجاهد من جاهد نفسه في طاعة الله', 'الترمذي وأحمد، صحيح'),
+        DUAS.guidance[1]
+      ],
+      jihad_n: [
+        V('وَلَا تَقْرَبُوا الزِّنَا ۖ إِنَّهُ كَانَ فَاحِشَةً وَسَاءَ سَبِيلًا', 'سورة الإسراء: 32'),
+        V('وَالَّذِينَ إِذَا فَعَلُوا فَاحِشَةً أَوْ ظَلَمُوا أَنفُسَهُمْ ذَكَرُوا اللَّهَ فَاسْتَغْفَرُوا لِذُنُوبِهِمْ', 'سورة آل عمران: 135'),
+        HOPE[0],
+        V('رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ الْوَهَّابُ', 'سورة آل عمران: 8'),
+        T('باب التوبة ديما مفتوح. التقصير ما يعنيش الاستسلام، ارجع لربي وعاود جاهد نفسك.', 'رجاء وتوبة')
+      ],
+      city_y: [
+        T('الحمد لله اللي يسّر لك الخروج وقضاء حوائجك.', 'شكر من صياغة الموقع'),
+        H('بسم الله، توكلت على الله، ولا حول ولا قوة إلا بالله', 'أبو داود والترمذي، صحيح (دعاء الخروج)'),
+        V('فَامْشُوا فِي مَنَاكِبِهَا وَكُلُوا مِن رِّزْقِهِ', 'سورة الملك: 15')
+      ],
+      city_n: [
+        T('القعاد في الدار ماشي عيب.', 'تذكير'),
+        G('ربي يجعل يومك في الدار فيه الخير والبركة.')
+      ]
+    };
+
+    // =========================================================================
+    // 2. STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'yawmiyati_v2_data';
+    const THEME_KEY = 'yawmiyati_theme';
+
+    let currentDate = new Date();
+    currentDate.setHours(0, 0, 0, 0);
+
+    const NATIVE = window.Native || null;
+    const CUSTOM_KEY = 'yawmiyati_custom';
+    let allDays = {}, customItems = [];
+    function loadAll() {
+      try {
+        allDays = JSON.parse((NATIVE ? NATIVE.load('data') : localStorage.getItem(STORAGE_KEY)) || '{}') || {};
+        customItems = JSON.parse((NATIVE ? NATIVE.load('custom') : localStorage.getItem(CUSTOM_KEY)) || '[]') || [];
+      } catch (e) { allDays = {}; customItems = []; }
+    }
+    function persist() {
+      try {
+        if (NATIVE) {
+          NATIVE.save('data', JSON.stringify(allDays));
+          NATIVE.save('custom', JSON.stringify(customItems));
+          NATIVE.save('items', JSON.stringify(ALL_ITEMS.map(i => ({ k: i.k, name: i.name, prayer: !!i.isPrayer, excluded: !!i.excludedFromScore }))));
+          NATIVE.refresh();
+        } else {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(allDays));
+          localStorage.setItem(CUSTOM_KEY, JSON.stringify(customItems));
+        }
+        updateStatusBadge(NATIVE ? 'محفوظ في التيليفون' : 'تم الحفظ تلقائياً', true);
+      } catch (e) { updateStatusBadge('تعذر الحفظ', false); }
+    }
+    function rebuildSections() {
+      const i = SECTIONS.findIndex(x => x.id === 'custom');
+      if (i >= 0) SECTIONS.splice(i, 1);
+      const items = customItems.filter(c => !c.archived).map(c => ({ k: c.k, name: c.name }));
+      if (items.length) SECTIONS.push({ id: 'custom', title: 'إضافاتي', icon: '✨', items });
+      ALL_ITEMS = SECTIONS.flatMap(x => x.items);
+    }
+    const esc = (t) => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    loadAll();
+    rebuildSections();
+
+    const toDateKey = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    const getTodayKey = () => toDateKey(new Date());
+    const getDayData = (dateObj = currentDate) => allDays[toDateKey(dateObj)] || {};
+
+    function saveField(field, value) {
+      const key = toDateKey(currentDate);
+      const record = { ...(allDays[key] || {}) };
+      record[field] = value;
+      // Default time for late prayer
+      if (PRAYER_KEYS.has(field) && value === 'late' && !record[field + '_at']) {
+        record[field + '_at'] = new Date().toTimeString().slice(0, 5);
+      }
+      allDays[key] = record;
+      persist();
+      renderToday();
+    }
+
+    function updateStatusBadge(text, ok = true) {
+      const el = document.getElementById('status-badge');
+      el.innerHTML = `<span class="inline-block w-2 h-2 rounded-full ${ok ? 'bg-emerald-500' : 'bg-rose-500'}"></span><span>${text}</span>`;
+    }
+
+    // =========================================================================
+    // 3. THEME MANAGEMENT
+    // =========================================================================
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+    initTheme();
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    });
+
+    // =========================================================================
+    // 4. DOM HELPERS & FEEDBACK RENDERER
+    // =========================================================================
+    function createFeedbackCard(items, variant = 'neutral') {
+      const box = document.createElement('div');
+      const styles = {
+        ok: 'bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-200/80 dark:border-emerald-800/50 text-emerald-950 dark:text-emerald-100',
+        warn: 'bg-rose-50/90 dark:bg-rose-950/30 border-rose-200/80 dark:border-rose-800/50 text-rose-950 dark:text-rose-100',
+        late: 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-800/50 text-amber-950 dark:text-amber-100',
+        neutral: 'bg-sage-50 dark:bg-[#1c2622] border-sage-200/80 dark:border-emerald-900/40 text-slate-800 dark:text-slate-200'
+      };
+      box.className = `mt-2 p-3 rounded-xl border text-sm space-y-2 fade-in ${styles[variant] || styles.neutral}`;
+      items.forEach(item => {
+        if (!item) return;
+        const p = document.createElement('p');
+        p.className = item.type === 'verse' ? 'font-quran text-[17px] leading-relaxed' : 'leading-relaxed';
+        p.textContent = item.text;
+        const src = document.createElement('span');
+        src.className = 'block text-[11px] opacity-75 mt-0.5 font-sans';
+        src.textContent = `(${item.src})`;
+        p.appendChild(src);
+        box.appendChild(p);
+      });
+      return box;
+    }
+
+    // Deterministic rotation based on date + key so feedback feels fresh daily
+    function pickFrom(list, seedKey, count = 1) {
+      const dayNum = Math.floor(Date.UTC(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()) / 86400000);
+      const offset = [...seedKey].reduce((acc, c) => acc + c.charCodeAt(0), 0);
+      const out = [];
+      for (let i = 0; i < Math.min(count, list.length); i++) {
+        out.push(list[(dayNum + offset + i) % list.length]);
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // 5. RENDER TODAY VIEW
+    // =========================================================================
+    function renderToday() {
+      const d = getDayData();
+      const todayKey = getTodayKey();
+      const curKey = toDateKey(currentDate);
+
+      document.getElementById('current-date-label').textContent = currentDate.toLocaleDateString('ar-DZ', {
+        weekday: 'long', day: 'numeric', month: 'long'
+      });
+      document.getElementById('today-indicator').textContent = curKey === todayKey ? 'اليوم' : 'يوم سابق';
+      document.getElementById('btn-next').disabled = curKey >= todayKey;
+
+      const container = document.getElementById('sections-container');
+      container.innerHTML = '';
+
+      SECTIONS.forEach(sec => {
+        const card = document.createElement('section');
+        card.className = 'bg-white dark:bg-[#161f1c] rounded-2xl p-4 border border-sage-200/70 dark:border-emerald-900/40 shadow-sm space-y-3';
+
+        // Section Header
+        const header = document.createElement('h2');
+        header.className = 'text-base font-bold text-sage-800 dark:text-emerald-300 flex items-center gap-2 pb-1 border-b border-sage-100 dark:border-emerald-900/40';
+        header.innerHTML = `<span>${sec.icon}</span><span>${sec.title}</span>`;
+        card.appendChild(header);
+
+        // Section Items
+        sec.items.forEach(item => {
+          const rowWrap = document.createElement('div');
+          rowWrap.className = item.isKey
+            ? 'p-3 -mx-1 rounded-xl border-2 border-sage-600/60 dark:border-emerald-500/50 bg-sage-50/70 dark:bg-emerald-950/20'
+            : 'py-2 border-b last:border-b-0 border-sage-100/80 dark:border-emerald-900/30';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex flex-wrap items-center justify-between gap-2';
+
+          const labelWrap = document.createElement('div');
+          labelWrap.className = 'flex flex-col';
+          const label = document.createElement('span');
+          label.className = `text-sm sm:text-[15px] ${item.isKey ? 'font-bold text-sage-800 dark:text-emerald-300' : 'font-medium text-slate-800 dark:text-slate-100'}`;
+          label.textContent = item.name;
+          labelWrap.appendChild(label);
+
+          if (item.isKey) {
+            const badge = document.createElement('span');
+            badge.className = 'text-[11px] text-sage-600 dark:text-emerald-400 font-medium';
+            badge.textContent = 'أهم سؤال في يومك';
+            labelWrap.appendChild(badge);
+          }
+          if (item.excludedFromScore) {
+            const badge = document.createElement('span');
+            badge.className = 'text-[11px] text-slate-400 dark:text-slate-500';
+            badge.textContent = 'ما تدخلش في التقييم';
+            labelWrap.appendChild(badge);
+          }
+          topRow.appendChild(labelWrap);
+
+          // Buttons Group
+          const btnGroup = document.createElement('div');
+          btnGroup.className = 'flex items-center gap-1.5 flex-wrap';
+
+          const options = item.isPrayer
+            ? [['on', 'في وقتها'], ['late', 'متأخرة'], ['n', 'لا']]
+            : [['y', 'نعم'], ['n', 'لا']];
+
+          options.forEach(([val, text]) => {
+            const active = d[item.k] === val;
+            const btn = document.createElement('button');
+            btn.textContent = text;
+            btn.setAttribute('aria-pressed', active);
+            let cls = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition active:scale-95 ';
+            if (active) {
+              if (val === 'n') cls += 'bg-rose-600 text-white border-rose-600 shadow-sm';
+              else if (val === 'late') cls += 'bg-amber-500 text-white border-amber-500 shadow-sm';
+              else cls += 'bg-sage-600 text-white border-sage-600 dark:bg-emerald-600 dark:border-emerald-600 shadow-sm';
+            } else {
+              cls += 'bg-transparent border-sage-200 dark:border-emerald-900/60 text-slate-600 dark:text-slate-300 hover:bg-sage-50 dark:hover:bg-emerald-950/40';
+            }
+            btn.className = cls;
+            btn.onclick = () => saveField(item.k, val);
+            btnGroup.appendChild(btn);
+          });
+
+          if (item.hasReader) {
+            const readerBtn = document.createElement('button');
+            readerBtn.textContent = 'نقرأ الآن';
+            readerBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sage-100 text-sage-800 dark:bg-emerald-900/50 dark:text-emerald-200 border border-sage-200 dark:border-emerald-800 hover:bg-sage-200 transition';
+            readerBtn.onclick = openAdhkarReader;
+            btnGroup.appendChild(readerBtn);
+          }
+
+          topRow.appendChild(btnGroup);
+          rowWrap.appendChild(topRow);
+
+          // Late prayer time input
+          if (item.isPrayer && d[item.k] === 'late') {
+            const timeWrap = document.createElement('div');
+            timeWrap.className = 'mt-2 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300';
+            timeWrap.innerHTML = `<span>وقت الصلاة:</span>`;
+            const timeInput = document.createElement('input');
+            timeInput.type = 'time';
+            timeInput.value = d[item.k + '_at'] || '';
+            timeInput.className = 'px-2.5 py-1 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-950/30 text-slate-800 dark:text-slate-100 text-sm';
+            timeInput.onchange = () => saveField(item.k + '_at', timeInput.value);
+            timeWrap.appendChild(timeInput);
+            rowWrap.appendChild(timeWrap);
+          }
+
+          // Smart Feedback for non-prayer items
+          if (!item.isPrayer && d[item.k]) {
+            const val = d[item.k];
+            const poolKey = (item.k === 'lunch' || item.k === 'dinner') ? `food_${val}` : `${item.k}_${val}`;
+            const pool = FEEDBACK_POOL[poolKey] || [];
+            const variant = (item.k === 'jihad' && val === 'n') ? 'warn' : (val === 'y' ? 'ok' : 'neutral');
+
+            if (item.k === 'jihad' && val === 'n') {
+              // Show full warning + hope + repentance + dua
+              rowWrap.appendChild(createFeedbackCard(pool, 'warn'));
+            } else if (pool.length) {
+              rowWrap.appendChild(createFeedbackCard(pool, variant));
+            }
+          }
+
+          card.appendChild(rowWrap);
+        });
+
+        // Grouped Prayer Feedback inside Worship section
+        if (sec.id === 'worship') {
+          [
+            { status: 'on', title: 'صلوات في وقتها: ', msg: 'الحمد لله اللي وفقني، ربي يتقبل مني ويثبتني.', variant: 'ok', pool: FEEDBACK_POOL.pr_on, extra: [DUAS.prayer[0]] },
+            { status: 'late', title: 'صلوات متأخرة: ', msg: 'ما تلهاش على صلاتك مهما كان شغلك.', variant: 'late', pool: FEEDBACK_POOL.pr_late, extra: [DUAS.prayer[1]] },
+            { status: 'n', title: 'صلوات ما صليتهاش: ', msg: 'انتبه! ما تلهاش على صلاتك، ارجع لربي وتب إليه.', variant: 'warn', pool: FEEDBACK_POOL.pr_n, extra: [HOPE[0], DUAS.prayer[0]] }
+          ].forEach(group => {
+            const names = PRAYERS.filter(([k]) => d[k] === group.status).map(p => p[1]);
+            if (!names.length) return;
+            const list = [
+              { type: 'tip', text: `${group.title}${names.join('، ')} — ${group.msg}`, src: 'تذكير' },
+              ...pickFrom(group.pool, 'pr_' + group.status, 2),
+              ...group.extra
+            ];
+            card.appendChild(createFeedbackCard(list, group.variant));
+          });
+        }
+
+        // Combined Health + Nutrition Logic
+        if (sec.id === 'nutrition') {
+          const hasAll = d.health && d.lunch && d.dinner;
+          if (hasAll) {
+            if (d.health === 'y' && d.lunch === 'y' && d.dinner === 'y') {
+              const niamaCard = createFeedbackCard([
+                { type: 'tip', text: 'الحمد لله الذي بنعمته تتم الصالحات! صحة وطعام وعافية.', src: 'شكر النعمة' },
+                ...DUAS.gratitude
+              ], 'ok');
+              niamaCard.classList.add('border-2');
+              card.appendChild(niamaCard);
+            } else {
+              card.appendChild(createFeedbackCard([
+                { type: 'tip', text: 'الحمد لله على كل حال. تهلا في روحك وصحتك.', src: 'تذكير' }
+              ], 'neutral'));
+            }
+          }
+        }
+
+        container.appendChild(card);
+      });
+
+      document.getElementById('finish-output').hidden = true;
+      document.getElementById('dua-output').hidden = true;
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE ADHKAR READER
+    // =========================================================================
+    function getAdhkarList(isMorning) {
+      const m = (a, b) => isMorning ? a : b;
+      return [
+        ['اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ', 1, 'آية الكرسي - سورة البقرة: 255'],
+        ['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ * قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ', 3, 'سورة الإخلاص (أبو داود والترمذي، حسن)'],
+        ['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ * قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِنْ شَرِّ مَا خَلَقَ * وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ', 3, 'سورة الفلق (أبو داود والترمذي، حسن)'],
+        ['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ * قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ * مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ', 3, 'سورة الناس (أبو داود والترمذي، حسن)'],
+        [`${m('أَصْبَحْنَا وَأَصْبَحَ', 'أَمْسَيْنَا وَأَمْسَى')} الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ`, 1, 'مسلم، صحيح'],
+        ['اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ', 1, 'سيد الاستغفار - البخاري، صحيح'],
+        ['بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ', 3, 'أبو داود والترمذي، صحيح'],
+        ['رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا', 3, 'أبو داود والترمذي، حسن'],
+        ...(isMorning ? [] : [['أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', 3, 'مسلم، صحيح']]),
+        ['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', 100, 'مسلم، صحيح']
+      ];
+    }
+
+    function openAdhkarReader() {
+      const isMorning = new Date().getHours() < 15;
+      const list = getAdhkarList(isMorning);
+      const box = document.getElementById('view-reader');
+      let idx = 0, count = 0;
+
+      document.getElementById('view-today').hidden = true;
+      document.getElementById('main-tabs').hidden = true;
+      box.hidden = false;
+
+      const close = () => {
+        box.hidden = true;
+        document.getElementById('view-today').hidden = false;
+        document.getElementById('main-tabs').hidden = false;
+      };
+
+      const renderStep = () => {
+        const [text, target, src] = list[idx];
+        box.innerHTML = '';
+
+        const topBar = document.createElement('div');
+        topBar.className = 'flex items-center justify-between mb-4 pb-3 border-b border-sage-100 dark:border-emerald-900/40';
+        const exitBtn = document.createElement('button');
+        exitBtn.textContent = 'خروج';
+        exitBtn.className = 'px-3 py-1.5 rounded-xl text-sm border border-sage-200 dark:border-emerald-900 text-slate-600 dark:text-slate-300';
+        exitBtn.onclick = close;
+        const title = document.createElement('span');
+        title.className = 'font-bold text-sage-700 dark:text-emerald-300 text-sm';
+        title.textContent = `${isMorning ? 'أذكار الصباح' : 'أذكار المساء'} (${idx + 1} / ${list.length})`;
+        topBar.append(title, exitBtn);
+        box.appendChild(topBar);
+
+        const p = document.createElement('p');
+        p.className = 'font-quran text-2xl leading-[2.1] text-center my-6 text-slate-800 dark:text-slate-100';
+        p.textContent = text;
+        box.appendChild(p);
+
+        const srcEl = document.createElement('p');
+        srcEl.className = 'text-xs text-center text-slate-500 dark:text-slate-400 mb-6';
+        srcEl.textContent = src;
+        box.appendChild(srcEl);
+
+        const countBtn = document.createElement('button');
+        countBtn.className = 'w-full py-5 rounded-2xl text-xl font-bold transition active:scale-[0.98] shadow-sm';
+
+        const nextBtn = document.createElement('button');
+        nextBtn.textContent = idx === list.length - 1 ? 'إتمام الأذكار وحفظ ✓' : 'التالي ←';
+        nextBtn.className = 'w-full mt-3 py-3 rounded-xl text-sm font-bold border border-sage-300 dark:border-emerald-800 text-sage-800 dark:text-emerald-200 hover:bg-sage-50 dark:hover:bg-emerald-950/40 transition';
+
+        const msg = document.createElement('p');
+        msg.className = 'text-center text-xs text-amber-600 dark:text-amber-400 mt-2 h-4';
+
+        const updateBtn = () => {
+          const done = count >= target;
+          countBtn.textContent = done ? `✓ تم (${target})` : `اضغط للعد: ${count} / ${target}`;
+          countBtn.className = done
+            ? 'w-full py-5 rounded-2xl text-xl font-bold bg-emerald-600 text-white shadow-sm'
+            : 'w-full py-5 rounded-2xl text-xl font-bold bg-sage-100 dark:bg-[#1e2c27] text-sage-900 dark:text-emerald-100 border border-sage-300 dark:border-emerald-700 active:scale-[0.98] transition';
+        };
+
+        countBtn.onclick = () => {
+          if (count < target) count++;
+          msg.textContent = '';
+          updateBtn();
+        };
+
+        nextBtn.onclick = () => {
+          if (count < target) {
+            msg.textContent = 'كمل العدد قبل ما تدوز للي بعدو.';
+            return;
+          }
+          if (idx < list.length - 1) {
+            idx++;
+            count = 0;
+            renderStep();
+          } else {
+            close();
+            saveField('adhkar', 'y');
+          }
+        };
+
+        updateBtn();
+        box.append(countBtn, nextBtn, msg);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      renderStep();
+    }
+
+    // =========================================================================
+    // 7. FINISH DAY BUTTON
+    // =========================================================================
+    document.getElementById('btn-finish').addEventListener('click', () => {
+      const d = getDayData();
+      const out = document.getElementById('finish-output');
+      out.innerHTML = '';
+      out.hidden = false;
+
+      const unanswered = ALL_ITEMS.filter(item => !d[item.k]).length;
+      if (unanswered > 0) {
+        const p = document.createElement('p');
+        p.className = 'text-amber-700 dark:text-amber-400 font-bold text-sm';
+        p.textContent = `مازال بقاو ${unanswered} أسئلة بلا جواب. كملهم باش تختم يومك مليح.`;
+        out.appendChild(p);
+        out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+
+      const dayScore = calcScore([[currentDate, d]], ALL_ITEMS);
+      const title = document.createElement('h3');
+      title.className = 'font-bold text-lg text-sage-700 dark:text-emerald-400 mb-2';
+      title.textContent = dayScore === 100
+        ? 'الحمد لله الذي بنعمته تتم الصالحات! يومك مثالي.'
+        : 'الحمد لله على كل حال، وغدوة فرصة جديدة للأفضل.';
+      out.appendChild(title);
+
+      const duas = [...DUAS.prayer, ...DUAS.guidance];
+      if (d.health === 'n') {
+        duas.push(...DUAS.healing);
+      }
+      out.appendChild(createFeedbackCard([smartDua(d), ...duas], 'ok'));
+      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    // =========================================================================
+    // 8. STATISTICS ENGINE & RENDERER
+    // =========================================================================
+    const POINTS = { y: 1, on: 1, late: 0.5, n: 0 };
+
+    function calcScore(dayEntries, items) {
+      let pts = 0, total = 0;
+      dayEntries.forEach(([, data]) => {
+        items.forEach(item => {
+          if (item.excludedFromScore) return;
+          const val = data[item.k];
+          if (val in POINTS) {
+            pts += POINTS[val];
+            total++;
+          }
+        });
+      });
+      return total ? Math.round((pts / total) * 100) : null;
+    }
+
+    function getSpan(daysCount, offset = 0) {
+      const arr = [];
+      for (let i = offset; i < offset + daysCount; i++) {
+        const dt = new Date();
+        dt.setHours(0, 0, 0, 0);
+        dt.setDate(dt.getDate() - i);
+        arr.push([dt, allDays[toDateKey(dt)] || {}]);
+      }
+      return arr;
+    }
+
+    function createMeter(label, percent, extraText = '') {
+      const row = document.createElement('div');
+      row.className = 'space-y-1';
+      const top = document.createElement('div');
+      top.className = 'flex items-center justify-between text-sm';
+      top.innerHTML = `<span class="font-medium text-slate-700 dark:text-slate-200">${esc(label)}</span>
+                       <span class="text-xs text-slate-500 dark:text-slate-400">${percent === null ? 'بلا جواب' : percent + '%'}${extraText}</span>`;
+      const bar = document.createElement('div');
+      bar.className = 'h-2 bg-sage-100 dark:bg-[#1f2b26] rounded-full overflow-hidden';
+      const fill = document.createElement('div');
+      fill.className = `h-full rounded-full transition-all duration-500 ${
+        percent === null ? 'bg-transparent' : percent >= 70 ? 'bg-sage-600 dark:bg-emerald-500' : percent >= 40 ? 'bg-amber-500' : 'bg-rose-500'
+      }`;
+      fill.style.width = `${percent || 0}%`;
+      bar.appendChild(fill);
+      row.append(top, bar);
+      return row;
+    }
+
+    function renderStats() {
+      const container = document.getElementById('view-stats');
+      container.innerHTML = '';
+
+      const week = getSpan(7, 0);
+      const prevWeek = getSpan(7, 7);
+      const month = getSpan(30, 0);
+
+      const makeCard = (title) => {
+        const c = document.createElement('div');
+        c.className = 'bg-white dark:bg-[#161f1c] rounded-2xl p-4 border border-sage-200/70 dark:border-emerald-900/40 shadow-sm space-y-3';
+        const h = document.createElement('h2');
+        h.className = 'font-bold text-sage-800 dark:text-emerald-300 text-base pb-1 border-b border-sage-100 dark:border-emerald-900/40';
+        h.textContent = title;
+        c.appendChild(h);
+        container.appendChild(c);
+        return c;
+      };
+
+      // 1. Summary Card (Strengths & Weaknesses)
+      const habitsScored = ALL_ITEMS
+        .filter(i => !i.excludedFromScore)
+        .map(i => ({ name: i.name, sc: calcScore(week, [i]) }))
+        .filter(x => x.sc !== null)
+        .sort((a, b) => b.sc - a.sc);
+
+      const strong = habitsScored.filter(x => x.sc >= 70).slice(0, 3);
+      const weak = habitsScored.filter(x => x.sc < 70).slice(-3).reverse();
+
+      const summaryCard = makeCard('ملخص الأسبوع');
+      const sP = document.createElement('p');
+      sP.className = 'text-sm text-emerald-700 dark:text-emerald-300';
+      sP.textContent = strong.length ? `💪 نقاط القوة: ${strong.map(x => x.name).join('، ')}` : 'مازال ما بانتش نقاط القوة، كمل سجل يومياتك.';
+      const wP = document.createElement('p');
+      wP.className = 'text-sm text-amber-700 dark:text-amber-300';
+      wP.textContent = weak.length ? `🎯 تقدر تحسن: ${weak.map(x => x.name).join('، ')}. ابدا بوحدة برك.` : 'ما شاء الله، ما كاين حتى تقصير ظاهر!';
+      summaryCard.append(sP, wP);
+
+      // 2. Last 7 days & 30 days
+      [[week, 'آخر 7 أيام'], [month, 'آخر 30 يوم']].forEach(([spanData, title]) => {
+        const c = makeCard(title);
+        SECTIONS.forEach(sec => c.appendChild(createMeter(sec.title, calcScore(spanData, sec.items))));
+      });
+
+      // 3. Week vs Previous Week
+      const cmpCard = makeCard('هذا الأسبوع مقابل اللي قبلو');
+      SECTIONS.forEach(sec => {
+        const a = calcScore(week, sec.items);
+        const b = calcScore(prevWeek, sec.items);
+        cmpCard.appendChild(createMeter(sec.title, a, (a !== null && b !== null) ? ` (قبل: ${b}%)` : ''));
+      });
+
+      // 4. Daily Breakdown
+      const dailyCard = makeCard('مقارنة الأيام (آخر 7 أيام)');
+      week.forEach(([dt, data]) => {
+        const label = dt.toLocaleDateString('ar-DZ', { weekday: 'long', day: 'numeric' });
+        dailyCard.appendChild(createMeter(label, calcScore([[dt, data]], ALL_ITEMS)));
+      });
+
+      // 5. Prayers Summary (7 days)
+      const prCard = makeCard('الصلوات هذا الأسبوع');
+      PRAYERS.forEach(([k, name]) => {
+        const onC = week.filter(x => x[1][k] === 'on').length;
+        const lateC = week.filter(x => x[1][k] === 'late').length;
+        const missC = week.filter(x => x[1][k] === 'n').length;
+        const r = document.createElement('div');
+        r.className = 'flex items-center justify-between text-sm py-1.5 border-b last:border-b-0 border-sage-100 dark:border-emerald-900/30';
+        r.innerHTML = `<span class="font-medium">${name}</span>
+          <span class="text-xs space-x-2 space-x-reverse">
+            <span class="text-emerald-600 dark:text-emerald-400">في وقتها ${onC}</span> ·
+            <span class="text-amber-600 dark:text-amber-400">متأخرة ${lateC}</span> ·
+            <span class="text-rose-600 dark:text-rose-400">فاتت ${missC}</span>
+          </span>`;
+        prCard.appendChild(r);
+      });
+
+      // Calendar month, per question
+      const first = new Date(); first.setHours(0,0,0,0); first.setDate(1); first.setMonth(first.getMonth() - monthOffset);
+      const inMonth = [];
+      for (const x = new Date(first); x.getMonth() === first.getMonth() && x <= new Date(); x.setDate(x.getDate() + 1)) {
+        inMonth.push([new Date(x), allDays[toDateKey(x)] || {}]);
+      }
+      const mCard = makeCard('حصيلة شهر ' + first.toLocaleDateString('ar-DZ', { month: 'long', year: 'numeric' }));
+      const nav = document.createElement('div');
+      nav.className = 'flex justify-between';
+      [['→ الشهر اللي قبل', 1], ['الشهر اللي بعدو ←', -1]].forEach(([t, step]) => {
+        const b = document.createElement('button');
+        b.textContent = t; b.className = BTN_LIGHT;
+        b.disabled = monthOffset + step < 0;
+        if (b.disabled) b.style.opacity = 0.4;
+        b.onclick = () => { monthOffset += step; renderStats(); };
+        nav.appendChild(b);
+      });
+      mCard.appendChild(nav);
+      ALL_ITEMS.forEach(item => {
+        const vals = inMonth.map(x => x[1][item.k]).filter(Boolean);
+        const good = vals.filter(v => v === 'y' || v === 'on').length;
+        const late = vals.filter(v => v === 'late').length;
+        const pct = vals.length ? Math.round(((good + late * 0.5) / vals.length) * 100) : null;
+        mCard.appendChild(createMeter(item.name, pct, vals.length ? ` (${good} نعم من ${vals.length}${late ? '، ' + late + ' متأخرة' : ''})` : ''));
+      });
+
+      const note = document.createElement('p');
+      note.className = 'text-xs text-center text-slate-500 dark:text-slate-400 px-2';
+      note.textContent = 'ملاحظة: الصلاة المتأخرة تتحسب بنص نقطة، الأسئلة اللي بلا جواب ما تتحسبش، وخانة الخروج للمدينة ما تدخلش في التقييم.';
+      container.appendChild(note);
+    }
+
+    // =========================================================================
+    // 9. NAVIGATION EVENTS
+    // =========================================================================
+    let monthOffset = 0;
+    const BTN = 'w-full py-2.5 rounded-xl text-sm font-bold bg-sage-600 text-white';
+    const BTN_LIGHT = 'px-3 py-2 rounded-xl text-xs font-medium border border-sage-300 dark:border-emerald-800';
+    const FIELD = 'w-full px-3 py-2 rounded-xl border border-sage-300 dark:border-emerald-800 bg-transparent text-sm';
+
+    function switchTab(name) {
+      const active = 'py-2.5 px-2 rounded-xl text-sm font-bold bg-sage-600 text-white shadow-sm';
+      const inactive = 'py-2.5 px-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300';
+      ['today', 'stats', 'settings'].forEach(n => {
+        document.getElementById('view-' + n).hidden = n !== name;
+        const t = document.getElementById('tab-' + n);
+        t.className = n === name ? active : inactive;
+        t.setAttribute('aria-pressed', n === name);
+      });
+      if (name === 'today') renderToday();
+      if (name === 'stats') renderStats();
+      if (name === 'settings') renderSettings();
+    }
+    ['today', 'stats', 'settings'].forEach(n => document.getElementById('tab-' + n).onclick = () => switchTab(n));
+
+    // Offline dua built from the day's answers
+    function smartDua(d) {
+      const prayers = PRAYERS.map(([k]) => d[k]);
+      const parts = [];
+      if (prayers.includes('n')) parts.push('اغفر لي تقصيري في صلاتي، وأعنّي نقضي ما فاتني');
+      else if (prayers.includes('late')) parts.push('أعنّي نصلي صلاتي في وقتها وما تلهينيش الدنيا');
+      else if (prayers.every(v => v === 'on')) parts.push('لك الحمد على توفيقك لصلاتي في وقتها، تقبّلها مني وثبّتني');
+      if (d.wird === 'n' || d.adhkar === 'n') parts.push('حبّب إليّ ذكرك وكتابك وما تحرمنيش منهم');
+      else if (d.wird === 'y') parts.push('اجعل القرآن نوراً لقلبي');
+      if (d.health === 'n') parts.push('اشفني وعافني وقوّيني');
+      if (d.parents === 'y') parts.push('احفظ والديّ وارحمهما وارزقني برّهما');
+      else if (d.parents === 'n') parts.push('ارزقني برّ والديّ وما تخلينيش نغفل عليهم');
+      if (d.sport === 'n') parts.push('أبعد عني الكسل وارزقني النشاط');
+      if (d.jihad === 'n') parts.push('تب عليّ وطهّر قلبي وقوّيني على نفسي');
+      else if (d.jihad === 'y') parts.push('ثبّتني على مجاهدة نفسي');
+      if (!parts.length) parts.push('بارك لي في يومي ووفقني لما تحب وترضى');
+      return { type: 'dua', text: 'يا رب، ' + parts.join('، و') + '. آمين.', src: 'دعاء على حساب يومك من صياغة التطبيق، ماشي حديث' };
+    }
+
+    function geminiPrompt(d) {
+      // مجاهدة النفس ما تتبعتش لأنها خاصة
+      const good = [], bad = [];
+      ALL_ITEMS.filter(i => !i.excludedFromScore && i.k !== 'jihad' && d[i.k]).forEach(i =>
+        (d[i.k] === 'y' || d[i.k] === 'on' ? good : bad).push(i.name));
+      return `اكتب دعاءً قصيراً (3 أسطر) بالعربية لشخص على حساب يومه. لا تذكر أي آية أو حديث ولا تنسب الكلام للنبي، ولا تصدر أحكاماً.\nأمور أنجزها: ${good.join('، ') || 'لا شيء'}\nأمور قصّر فيها أو تأخر: ${bad.join('، ') || 'لا شيء'}`;
+    }
+
+    window.onGemini = (ok, text) => {
+      const out = document.getElementById('dua-output');
+      out.hidden = false;
+      out.appendChild(createFeedbackCard([ok
+        ? { type: 'dua', text, src: 'مولّد بالذكاء الاصطناعي (Gemini)، ماشي قرآن ولا حديث' }
+        : { type: 'tip', text, src: 'تعذر الاتصال بـ Gemini، الدعاء اللي فوق يخدم بلا نت' }], ok ? 'ok' : 'neutral'));
+    };
+
+    document.getElementById('btn-dua').onclick = () => {
+      const d = getDayData();
+      const out = document.getElementById('dua-output');
+      out.innerHTML = '';
+      out.hidden = false;
+      out.appendChild(createFeedbackCard([smartDua(d)], 'ok'));
+      if (NATIVE && NATIVE.load('gemini_key')) {
+        const b = document.createElement('button');
+        b.textContent = 'دعاء من Gemini (يحتاج نت)';
+        b.className = BTN_LIGHT + ' mt-2';
+        b.onclick = () => {
+          b.disabled = true;
+          NATIVE.askGemini(geminiPrompt(d));
+        };
+        out.appendChild(b);
+      }
+    };
+
+    function renderSettings() {
+      const box = document.getElementById('view-settings');
+      box.innerHTML = '';
+      const card = (title) => {
+        const c = document.createElement('div');
+        c.className = 'bg-white dark:bg-[#161f1c] rounded-2xl p-4 border border-sage-200/70 dark:border-emerald-900/40 space-y-3';
+        c.innerHTML = `<h2 class="font-bold text-sage-800 dark:text-emerald-300">${title}</h2>`;
+        box.appendChild(c);
+        return c;
+      };
+      const el = (parent, tag, props) => parent.appendChild(Object.assign(document.createElement(tag), props));
+
+      const add = card('إضافاتي (نعم / لا)');
+      const input = el(add, 'input', { placeholder: 'مثلا: قريت كتاب اليوم؟', className: FIELD, maxLength: 60 });
+      el(add, 'button', { textContent: 'زيد', className: BTN, onclick: () => {
+        const name = input.value.trim();
+        if (!name) return;
+        customItems.push({ k: 'c_' + Date.now(), name });
+        rebuildSections(); persist(); renderSettings();
+      } });
+      customItems.filter(c => !c.archived).forEach(c => {
+        const row = el(add, 'div', { className: 'flex items-center justify-between gap-2 text-sm' });
+        el(row, 'span', { textContent: c.name });
+        el(row, 'button', { textContent: 'نحّي', className: BTN_LIGHT, onclick: () => {
+          if (!confirm(`تنحي «${c.name}»؟`)) return;
+          c.archived = true;
+          rebuildSections(); persist(); renderSettings();
+        } });
+      });
+
+      if (NATIVE) {
+        const n = card('إشعار المساء');
+        el(n, 'p', { className: 'text-xs', textContent: 'يجيك غير إذا بقاو خانات فارغين.' });
+        const time = el(n, 'input', { type: 'time', className: FIELD, value: NATIVE.load('notif_time') || '21:00' });
+        const lab = el(n, 'label', { className: 'flex items-center gap-2 text-sm' });
+        const on = el(lab, 'input', { type: 'checkbox', checked: NATIVE.load('notif_on') !== '0' });
+        el(lab, 'span', { textContent: 'مفعّل' });
+        const apply = () => { NATIVE.save('notif_time', time.value || '21:00'); NATIVE.save('notif_on', on.checked ? '1' : '0'); NATIVE.schedule(); };
+        time.onchange = apply; on.onchange = apply;
+
+        const g = card('Gemini (اختياري)');
+        el(g, 'p', { className: 'text-xs', textContent: 'بلا مفتاح التطبيق يخدم كامل بلا نت. كي تطلب دعاء من Gemini تتبعت لقوقل أسماء الأسئلة وواش درت منها (بلا مجاهدة النفس).' });
+        const key = el(g, 'input', { type: 'password', placeholder: 'API key', className: FIELD, value: NATIVE.load('gemini_key') });
+        const model = el(g, 'input', { className: FIELD, value: NATIVE.load('gemini_model') || 'gemini-flash-latest', dir: 'ltr' });
+        el(g, 'button', { textContent: 'احفظ', className: BTN, onclick: () => {
+          NATIVE.save('gemini_key', key.value.trim()); NATIVE.save('gemini_model', model.value.trim());
+          updateStatusBadge('تحفظ المفتاح', true);
+        } });
+      }
+
+      const bk = card('نسخة احتياطية');
+      const area = el(bk, 'textarea', { className: FIELD, rows: 4, dir: 'ltr', placeholder: 'هنا النسخة' });
+      el(bk, 'button', { textContent: 'خرّج النسخة (وانسخها)', className: BTN, onclick: () => {
+        area.value = JSON.stringify({ data: allDays, custom: customItems });
+        area.select(); document.execCommand('copy');
+      } });
+      el(bk, 'button', { textContent: 'رجّع من النسخة', className: BTN_LIGHT, onclick: () => {
+        try {
+          const o = JSON.parse(area.value);
+          if (!o || typeof o.data !== 'object') throw 0;
+          if (!confirm('هذا يعوّض المعلومات اللي راهي دروك. تكمل؟')) return;
+          allDays = o.data; customItems = Array.isArray(o.custom) ? o.custom : [];
+          rebuildSections(); persist(); renderSettings();
+        } catch (e) { alert('النسخة ماشي صحيحة'); }
+      } });
+    }
+
+    document.getElementById('btn-prev').onclick = () => {
+      currentDate.setDate(currentDate.getDate() - 1);
+      renderToday();
+    };
+
+    document.getElementById('btn-next').onclick = () => {
+      const next = new Date(currentDate);
+      next.setDate(next.getDate() + 1);
+      if (toDateKey(next) <= getTodayKey()) {
+        currentDate = next;
+        renderToday();
+      }
+    };
+
+    // Initial Render
+    persist();
+    renderToday();
+
+    let lastToday = getTodayKey();
+    window.onAppResume = () => {
+      loadAll(); rebuildSections();
+      if (toDateKey(currentDate) === lastToday) { currentDate = new Date(); currentDate.setHours(0,0,0,0); }
+      lastToday = getTodayKey();
+      if (document.getElementById('view-reader').hidden) renderToday();
+    };
+  </script>
+</body>
+</html>
