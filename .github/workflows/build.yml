@@ -1,0 +1,35 @@
+name: build-apk
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o yawmiyati.zip
+      - name: Download fonts
+        run: |
+          mkdir -p app/src/main/assets/fonts
+          cd app/src/main/assets/fonts
+          B=https://raw.githubusercontent.com/google/fonts/main/ofl
+          for f in tajawal/Tajawal-Regular tajawal/Tajawal-Bold tajawal/Tajawal-ExtraBold amiri/Amiri-Regular; do
+            curl -fsSLO $B/$f.ttf
+          done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: npx -y tailwindcss@3 -c tailwind.config.js -i in.css -o app/src/main/assets/tw.css --minify
+      - run: gradle assembleDebug -PverCode=${{ github.run_number }}
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk yawmiyati.apk
+          gh release create v${{ github.run_number }} yawmiyati.apk --title "Task to do ${{ github.run_number }}" --notes "APK"
